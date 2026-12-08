@@ -34,4 +34,5 @@ jobs:
       - name: Install pinned Rust
         run: rustup toolchain install 1.100.0 --profile minimal
       - name: Run Generative Fill UI tests
-        run: cargo +1.100.0 test --locked -p photocraft-ui-egui --lib genai_ui::tests:: -- --nocapture
+        run: |
+          cargo +1.100.0 test --locked -p photocraft-ui-egui --lib genai_ui::tests:: -- --nocapture
