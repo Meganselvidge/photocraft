@@ -1,0 +1,37 @@
+name: Generative Fill consent platform tests
+on:
+  push:
+    branches: [ci/generative-fill-consent-platforms]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  consent-ui:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04, macos-15]
+    env:
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 1bf5196e91e5401297db1c774333cf57fbc77ed7
+          persist-credentials: false
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libxkbcommon-dev libwayland-dev libx11-dev libxrandr-dev libxi-dev libgl1-mesa-dev libgtk-3-dev
+      - name: Use a short Windows target path
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: '"CARGO_TARGET_DIR=$env:RUNNER_TEMP\t" >> $env:GITHUB_ENV'
+      - name: Install pinned Rust
+        run: rustup toolchain install 1.100.0 --profile minimal
+      - name: Run Generative Fill UI tests
+        run: cargo +1.100.0 test --locked -p photocraft-ui-egui --lib genai_ui::tests:: -- --nocapture
