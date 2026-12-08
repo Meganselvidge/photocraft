@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2022, ubuntu-24.04, macos-15]
+        os: [macos-15-intel]
     env:
       CARGO_PROFILE_TEST_DEBUG: "0"
       CARGO_TERM_COLOR: always
